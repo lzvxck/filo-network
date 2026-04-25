@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment
+.env
+!.env.example
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Test / coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Locks (keep uv.lock, ignore pip)
+pip-*.txt
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Next.js / Node
+apps/studio/.next/
+apps/studio/node_modules/
+apps/studio/.env.local
+apps/studio/.env.production
+
+# Exports / artifacts
+filo-export.*
+*.parquet
+*.jsonl
+
+# Misc
+*.log
+*.tmp
+
+# Claude Files
+DESIGN.md
+PLAN.md

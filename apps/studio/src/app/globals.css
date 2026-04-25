@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* ── Dark mode (default) ─────────────────────────────────────────────────── */
+:root {
+  --bg:           #000000;
+  --surface:      #0a0a0a;
+  --spectral:     #f0f0fa;
+  --ghost-bg:     rgba(240, 240, 250, 0.10);
+  --ghost-border: rgba(240, 240, 250, 0.35);
+  --overlay:      rgba(0, 0, 0, 0.6);
+  --dim:          rgba(240, 240, 250, 0.45);
+  --dim2:         rgba(240, 240, 250, 0.25);
+  --muted:        rgba(240, 240, 250, 0.35);
+  --faint:        rgba(240, 240, 250, 0.2);
+  --border:       rgba(240, 240, 250, 0.08);
+  --border-faint: rgba(240, 240, 250, 0.05);
+  --input-bg:     rgba(240, 240, 250, 0.04);
+  --input-border: rgba(240, 240, 250, 0.15);
+  --nav-bg:       rgba(0, 0, 0, 0.85);
+  --scrollbar:    rgba(240, 240, 250, 0.25);
+  --a2a:          #7dffb3;
+  --a2a-dim:      rgba(125, 255, 179, 0.75);
+  --a2a-border:   rgba(125, 255, 179, 0.3);
+  --a2a-section:  rgba(125, 255, 179, 0.12);
+  --a2a-bg:       rgba(125, 255, 179, 0.03);
+}
+
+/* ── Light mode ──────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --bg:           #f5f5f7;
+  --surface:      #ffffff;
+  --spectral:     #0a0a14;
+  --ghost-bg:     rgba(10, 10, 20, 0.08);
+  --ghost-border: rgba(10, 10, 20, 0.35);
+  --overlay:      rgba(255, 255, 255, 0.7);
+  --dim:          rgba(10, 10, 20, 0.5);
+  --dim2:         rgba(10, 10, 20, 0.3);
+  --muted:        rgba(10, 10, 20, 0.4);
+  --faint:        rgba(10, 10, 20, 0.2);
+  --border:       rgba(10, 10, 20, 0.1);
+  --border-faint: rgba(10, 10, 20, 0.06);
+  --input-bg:     rgba(10, 10, 20, 0.04);
+  --input-border: rgba(10, 10, 20, 0.18);
+  --nav-bg:       rgba(245, 245, 247, 0.9);
+  --scrollbar:    rgba(10, 10, 20, 0.2);
+  --a2a:          #0d9e57;
+  --a2a-dim:      rgba(13, 158, 87, 0.9);
+  --a2a-border:   rgba(13, 158, 87, 0.35);
+  --a2a-section:  rgba(13, 158, 87, 0.18);
+  --a2a-bg:       rgba(13, 158, 87, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--spectral);
+  font-family: "D-DIN", Arial, Verdana, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); }
+
+a { color: inherit; text-decoration: none; }
+
+::placeholder { text-transform: uppercase; letter-spacing: 0.5px; }
+
+.btn-ghost {
+  background: var(--ghost-bg);
+  border: 1px solid var(--ghost-border);
+  border-radius: 32px;
+  color: var(--spectral);
+  font-family: "D-DIN", Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.17px;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.btn-ghost:hover {
+  background: var(--ghost-border);
+}
+.btn-ghost:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.status-running   { color: #1db86a; }
+.status-completed { color: var(--spectral); }
+.status-failed    { color: #e03c3c; }
+
+[data-theme="light"] .status-running { color: #0d9e57; }
+
+/* ── A2A accent (mint in dark → forest green in light) ───────────────────── */
+.a2a-text         { color: #7dffb3; }
+.a2a-text-dim     { color: rgba(125, 255, 179, 0.75); }
+.a2a-border-pill  { border-color: rgba(125, 255, 179, 0.3);  color: #7dffb3; }
+.a2a-section-line { border-top-color: rgba(125, 255, 179, 0.12); }
+.a2a-card         { border-color: rgba(125, 255, 179, 0.15); background: rgba(125, 255, 179, 0.02); }
+.a2a-btn          { border-color: rgba(125, 255, 179, 0.3) !important; color: #7dffb3 !important; }
+
+[data-theme="light"] .a2a-text         { color: #0d7a43; }
+[data-theme="light"] .a2a-text-dim     { color: rgba(13, 122, 67, 0.9); }
+[data-theme="light"] .a2a-border-pill  { border-color: rgba(13, 122, 67, 0.4);  color: #0d7a43; }
+[data-theme="light"] .a2a-section-line { border-top-color: rgba(13, 122, 67, 0.2); }
+[data-theme="light"] .a2a-card         { border-color: rgba(13, 122, 67, 0.2);  background: rgba(13, 122, 67, 0.04); }
+[data-theme="light"] .a2a-btn          { border-color: rgba(13, 122, 67, 0.4) !important; color: #0d7a43 !important; }
+
+.dispatched-box { border: 1px solid rgba(125,255,179,0.25); background: rgba(125,255,179,0.04); }
+[data-theme="light"] .dispatched-box { border-color: rgba(13,122,67,0.25); background: rgba(13,122,67,0.05); }
