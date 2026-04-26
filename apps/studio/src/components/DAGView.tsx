@@ -112,10 +112,10 @@ export default function DAGView({ steps }: Props) {
       >
         <Background color="var(--border-faint)" gap={24} />
         <Controls
-          style={{ background: "var(--surface)", border: "1px solid var(--input-border)", borderRadius: 4 }}
+          style={{ background: "var(--bg)", border: "1px solid var(--input-border)", borderRadius: 4 }}
         />
         <MiniMap
-          style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
+          style={{ background: "var(--bg)", border: "1px solid var(--border)" }}
           nodeColor={() => "var(--faint)"}
         />
       </ReactFlow>

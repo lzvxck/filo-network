@@ -51,7 +51,7 @@ export default function ReplayModal({ trajectoryId }: Props) {
         >
           <div
             style={{
-              background: "var(--surface)",
+              background: "var(--bg)",
               border: "1px solid var(--input-border)",
               padding: "40px 48px",
               maxWidth: 480,
@@ -82,7 +82,7 @@ export default function ReplayModal({ trajectoryId }: Props) {
             </div>
 
             {error && (
-              <p style={{ marginTop: 16, fontSize: 12, color: "#ff6b6b", letterSpacing: "0.5px" }}>
+              <p style={{ marginTop: 16, fontSize: 12, color: "var(--error)", letterSpacing: "0.5px" }}>
                 {error}
               </p>
             )}

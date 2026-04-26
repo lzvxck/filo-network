@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "info"
     GROQ_API_KEY: str = ""
     LITELLM_MODEL: str = "claude-opus-4-6"
+    FILO_AUTH_DISABLED: bool = True  # disable for local dev; set False to require API keys
 
 
 _settings: Settings | None = None
@@ -23,3 +24,9 @@ def get_settings() -> Settings:
     if _settings is None:
         _settings = Settings()
     return _settings
+
+
+def reset_settings() -> None:
+    """Force re-read of settings (used in tests that patch env vars)."""
+    global _settings
+    _settings = None

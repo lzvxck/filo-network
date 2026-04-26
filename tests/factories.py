@@ -6,12 +6,14 @@ from filo.core.schemas import (
     AdapterType,
     Agent,
     AgentStep,
+    Channel,
     MessagePayload,
     ObservationPayload,
     StepKind,
     Task,
     ToolCallPayload,
     Trajectory,
+    Workspace,
 )
 
 
@@ -23,8 +25,28 @@ def make_agent(
     return Agent(id=id, name=id, adapter_type=adapter_type, capabilities=capabilities or [])
 
 
-def make_trajectory(network_id=None, task_id=None) -> Trajectory:
-    return Trajectory(network_id=network_id or uuid4(), task_id=task_id or uuid4())
+def make_workspace(slug: str = "test-workspace", name: str = "Test Workspace") -> Workspace:
+    return Workspace(slug=slug, name=name)
+
+
+def make_channel(workspace_id=None, name: str = "general") -> Channel:
+    return Channel(workspace_id=workspace_id or uuid4(), name=name)
+
+
+def make_trajectory(
+    network_id=None,
+    task_id=None,
+    parent_trajectory_id=None,
+    workspace_id=None,
+    channel_id=None,
+) -> Trajectory:
+    return Trajectory(
+        network_id=network_id or uuid4(),
+        task_id=task_id or uuid4(),
+        parent_trajectory_id=parent_trajectory_id,
+        workspace_id=workspace_id,
+        channel_id=channel_id,
+    )
 
 
 def make_agent_step(

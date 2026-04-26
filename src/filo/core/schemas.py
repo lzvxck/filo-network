@@ -118,6 +118,57 @@ class TrajectoryStatus(StrEnum):
     COMPLETED = "completed"
     FAILED = "failed"
     CANCELLED = "cancelled"
+    INPUT_REQUIRED = "input_required"
+
+
+class A2ATaskState(StrEnum):
+    """Fine-grained A2A task states streamed over SSE."""
+    SUBMITTED = "submitted"
+    WORKING = "working"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    INPUT_REQUIRED = "input_required"
+
+
+class WorkspaceRole(StrEnum):
+    owner  = "owner"
+    member = "member"
+
+
+class Workspace(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    slug: str
+    name: str
+    created_at: datetime = Field(default_factory=_utcnow)
+
+
+class Channel(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    workspace_id: UUID
+    name: str
+    description: str = ""
+    created_at: datetime = Field(default_factory=_utcnow)
+
+
+class EventSubscription(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    agent_id: str
+    workspace_id: UUID
+    channel_id: UUID | None = None
+    pattern: str
+    created_at: datetime = Field(default_factory=_utcnow)
+
+
+class ChannelEvent(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    workspace_id: UUID
+    channel_id: UUID
+    event_name: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    source_agent_id: str | None = None
+    trajectory_id: UUID | None = None
+    timestamp: datetime = Field(default_factory=_utcnow)
 
 
 class Trajectory(BaseModel):
@@ -129,6 +180,9 @@ class Trajectory(BaseModel):
     completed_at: datetime | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
     evaluation: dict[str, Any] | None = None
+    parent_trajectory_id: UUID | None = None
+    workspace_id: UUID | None = None
+    channel_id: UUID | None = None
 
 
 class Task(BaseModel):
@@ -143,6 +197,8 @@ class Task(BaseModel):
     required_capabilities: list[str] = Field(default_factory=list)
     success_criteria: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=_utcnow)
+    workspace_id: UUID | None = None
+    channel_id: UUID | None = None
 
 
 class AdapterType(StrEnum):
@@ -160,6 +216,7 @@ class Agent(BaseModel):
     capabilities: list[str] = Field(default_factory=list)
     public_key: str | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
+    workspace_id: UUID | None = None
 
 
 class Network(BaseModel):
@@ -181,4 +238,73 @@ class AgentCard(BaseModel):
     name: str
     version: str
     url: str
+    description: str = ""
     skills: list[A2ASkill] = Field(default_factory=list)
+    capabilities: dict[str, bool] = Field(default_factory=dict)
+    authentication: dict[str, Any] = Field(default_factory=dict)
+
+
+class A2ATaskResponse(BaseModel):
+    """Summary returned by GET /a2a/tasks/{id}."""
+    trajectory_id: UUID
+    status: TrajectoryStatus
+    created_at: datetime
+    completed_at: datetime | None = None
+
+
+class A2APushConfig(BaseModel):
+    url: str
+    token: str | None = None
+
+
+class ApiKey(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    workspace_id: UUID
+    key_hash: str
+    name: str
+    role: WorkspaceRole = WorkspaceRole.owner
+    key_prefix: str = ""
+    created_at: datetime = Field(default_factory=_utcnow)
+    last_used_at: datetime | None = None
+    revoked: bool = False
+
+
+class RegistryEntry(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    version: str = "1.0.0"
+    adapter_type: AdapterType
+    capabilities: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    install_url: str | None = None
+    config_schema: dict[str, Any] = Field(default_factory=dict)
+    author: str = ""
+    homepage: str | None = None
+    updated_at: datetime = Field(default_factory=_utcnow)
+
+
+class MemoryEntry(BaseModel):
+    id: UUID = Field(default_factory=uuid4)
+    workspace_id: UUID
+    key: str                              # unique per workspace — upserted on write
+    value: dict[str, Any] = Field(default_factory=dict)
+    agent_id: str | None = None           # who wrote it (optional)
+    tags: list[str] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=_utcnow)
+    updated_at: datetime = Field(default_factory=_utcnow)
+
+
+class AgentStatus(StrEnum):
+    online = "online"
+    busy = "busy"
+    offline = "offline"
+
+
+class AgentPresence(BaseModel):
+    agent_id: str
+    status: AgentStatus
+    workspace_id: UUID | None = None
+    last_seen: datetime = Field(default_factory=_utcnow)
+    active_trajectories: int = 0
+    metadata: dict[str, Any] = Field(default_factory=dict)

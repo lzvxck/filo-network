@@ -115,7 +115,7 @@ export default function DispatchPage() {
         <div>
           <label style={LABEL_STYLE}>
             Input JSON
-            {jsonError && <span style={{ color: "#ff6b6b", marginLeft: 12, fontSize: 10 }}>{jsonError}</span>}
+            {jsonError && <span style={{ color: "var(--error)", marginLeft: 12, fontSize: 10 }}>{jsonError}</span>}
           </label>
           <textarea
             style={{
@@ -125,7 +125,7 @@ export default function DispatchPage() {
               minHeight: 140,
               resize: "vertical",
               lineHeight: 1.6,
-              borderColor: jsonError ? "#ff6b6b" : "var(--input-border)",
+              borderColor: jsonError ? "var(--error)" : "var(--input-border)",
             }}
             value={inputJson}
             onChange={(e) => {
@@ -238,7 +238,7 @@ export default function DispatchPage() {
             {loading ? "Dispatching…" : "Dispatch Task"}
           </button>
           {error && (
-            <p style={{ fontSize: 12, color: "#ff6b6b", letterSpacing: "0.3px" }}>{error}</p>
+            <p style={{ fontSize: 12, color: "var(--error)", letterSpacing: "0.3px" }}>{error}</p>
           )}
         </div>
       </form>

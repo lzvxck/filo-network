@@ -72,8 +72,8 @@ export default function ExportPage() {
                 <p className="label">{f.desc}</p>
               </div>
               <div style={{
-                width: 14, height: 14,
-                borderRadius: "50%",
+                width: 10, height: 10,
+                borderRadius: 2,
                 border: "1px solid var(--muted)",
                 background: active ? "var(--spectral)" : "transparent",
                 flexShrink: 0,
@@ -88,7 +88,7 @@ export default function ExportPage() {
           {loading ? "Exporting..." : "Download"}
         </button>
         {error && (
-          <p style={{ fontSize: 12, color: "#ff6b6b", letterSpacing: "0.5px" }}>{error}</p>
+          <p style={{ fontSize: 12, color: "var(--error)", letterSpacing: "0.5px" }}>{error}</p>
         )}
       </div>
     </div>

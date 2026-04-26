@@ -18,6 +18,7 @@
   --input-border: rgba(240, 240, 250, 0.15);
   --nav-bg:       rgba(0, 0, 0, 0.85);
   --scrollbar:    rgba(240, 240, 250, 0.25);
+  --error:        #e03c3c;
   --a2a:          #7dffb3;
   --a2a-dim:      rgba(125, 255, 179, 0.75);
   --a2a-border:   rgba(125, 255, 179, 0.3);
@@ -43,6 +44,7 @@
   --input-border: rgba(10, 10, 20, 0.18);
   --nav-bg:       rgba(245, 245, 247, 0.9);
   --scrollbar:    rgba(10, 10, 20, 0.2);
+  --error:        #c0392b;
   --a2a:          #0d9e57;
   --a2a-dim:      rgba(13, 158, 87, 0.9);
   --a2a-border:   rgba(13, 158, 87, 0.35);

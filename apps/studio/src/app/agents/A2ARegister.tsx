@@ -67,7 +67,7 @@ export default function A2ARegister() {
         </p>
       )}
       {error && (
-        <p style={{ marginTop: 12, fontSize: 11, color: "#ff6b6b", letterSpacing: "0.3px" }}>
+        <p style={{ marginTop: 12, fontSize: 11, color: "var(--error)", letterSpacing: "0.3px" }}>
           {error}
         </p>
       )}

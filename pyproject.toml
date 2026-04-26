@@ -24,6 +24,7 @@ dependencies = [
     "opentelemetry-api>=1.25",
     "python-dotenv>=1.0",
     "litellm>=1.40",
+    "fastmcp>=2.0",
 ]
 
 [dependency-groups]
@@ -36,6 +37,7 @@ dev = [
     "mypy>=1.10.0",
     "pre-commit>=3.7",
     "coverage>=7.4",
+    "pytest-cov>=5.0",
 ]
 
 [project.scripts]

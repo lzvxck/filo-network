@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import type { AgentStep } from "@/lib/types";
+import ChildrenSection from "@/components/ChildrenSection";
 import DAGView from "@/components/DAGView";
 import ReplayModal from "@/components/ReplayModal";
 
@@ -30,6 +31,7 @@ export default async function TrajectoryPage({ params }: { params: Promise<{ id:
   }
 
   const { trajectory: traj, steps } = data;
+  const children = await api.trajectoryChildren(id).catch(() => []);
   const eval_ = traj.evaluation as Record<string, number | string> | null;
 
   return (
@@ -115,6 +117,13 @@ export default async function TrajectoryPage({ params }: { params: Promise<{ id:
           ))}
         </div>
       </div>
+
+      {/* Sub-tasks (child trajectories) */}
+      <ChildrenSection
+        parentId={id}
+        parentStatus={traj.status}
+        initialChildren={children}
+      />
 
       {/* Metadata */}
       {traj.metadata && Object.keys(traj.metadata).length > 0 && (

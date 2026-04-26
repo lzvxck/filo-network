@@ -5,10 +5,15 @@ import { usePathname } from "next/navigation";
 import ThemeToggle from "./ThemeToggle";
 
 const links = [
+  { href: "/chat", label: "Chat" },
+  { href: "/workspaces", label: "Workspaces" },
   { href: "/", label: "Trajectories" },
   { href: "/agents", label: "Agents" },
   { href: "/dispatch", label: "Dispatch" },
   { href: "/export", label: "Export" },
+  { href: "/marketplace", label: "Marketplace" },
+  { href: "/memory", label: "Memory" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export default function Nav() {

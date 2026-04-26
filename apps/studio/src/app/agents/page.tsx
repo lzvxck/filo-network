@@ -5,7 +5,7 @@ import A2ARegister from "./A2ARegister";
 function adapterLabel(type: string) {
   if (type === "a2a") return <span className="a2a-text" style={{ fontSize: 10, letterSpacing: "1px", textTransform: "uppercase" }}>{type.replace(/_/g, " ")}</span>;
   if (type === "python_callable") return <span style={{ fontSize: 10, letterSpacing: "1px", textTransform: "uppercase", color: "var(--dim)" }}>python callable</span>;
-  if (type === "claude_code") return <span style={{ fontSize: 10, letterSpacing: "1px", textTransform: "uppercase", color: "#c8b4ff" }}>claude code</span>;
+  if (type === "claude_code") return <span style={{ fontSize: 10, letterSpacing: "1px", textTransform: "uppercase", color: "var(--spectral)" }}>claude code</span>;
   return <span style={{ fontSize: 10, letterSpacing: "1px", textTransform: "uppercase", color: "var(--muted)" }}>{type.replace(/_/g, " ")}</span>;
 }
 

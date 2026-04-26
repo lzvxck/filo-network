@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import inspect
 from collections.abc import Awaitable, Callable
 from typing import Any
 from uuid import UUID
 
+from filo.adapters.agent_context import AgentContext
 from filo.adapters.base import AgentAdapter
 from filo.core.schemas import Agent, AgentStep, MessagePayload, StepKind, Task, TrajectoryStatus
 
@@ -19,6 +21,8 @@ class PythonCallableAdapter(AgentAdapter):
         self.agent = agent
         self._fn = fn
         self._broker_client = None
+        # True when fn signature is fn(input, ctx: AgentContext)
+        self._fn_wants_ctx = len(inspect.signature(fn).parameters) >= 2
 
     async def register(self, broker_url: str) -> None:
         import asyncio
@@ -30,7 +34,11 @@ class PythonCallableAdapter(AgentAdapter):
 
     async def receive_task(self, task: Task, trajectory_id: UUID) -> None:
         assert self._broker_client is not None
-        result = await self._fn(task.input)
+        ctx = AgentContext(trajectory_id=trajectory_id, _client=self._broker_client)
+        if self._fn_wants_ctx:
+            result = await self._fn(task.input, ctx)
+        else:
+            result = await self._fn(task.input)
         step = AgentStep(
             trajectory_id=trajectory_id,
             agent_id=self.agent.id,

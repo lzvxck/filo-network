@@ -14,6 +14,13 @@ from filo.storage.settings import get_settings
 
 app = typer.Typer(name="filo", help="Filo — trajectory-native multi-agent framework")
 
+workspace_app = typer.Typer(help="Workspace management")
+agent_app = typer.Typer(help="Agent lifecycle")
+channel_app = typer.Typer(help="Channel management")
+app.add_typer(workspace_app, name="workspace")
+app.add_typer(agent_app, name="agent")
+app.add_typer(channel_app, name="channel")
+
 
 def _make_repo():  # type: ignore[return]
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -169,5 +176,203 @@ def export(
             raise typer.Exit(1)
 
         typer.echo(f"Done. {out} ({out.stat().st_size} bytes)")
+
+    asyncio.run(_run())
+
+
+# ── Workspace commands ────────────────────────────────────────────────────────
+
+@workspace_app.command("create")
+def workspace_create(
+    slug: str = typer.Argument(..., help="workspace slug"),
+    name: str = typer.Option("", "--name"),
+    broker_url: str = typer.Option("http://localhost:8700", "--broker-url"),
+) -> None:
+    """Create a workspace and generate an API key."""
+    import httpx
+
+    async def _run() -> None:
+        display_name = name or slug
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.post("/workspaces", json={"slug": slug, "name": display_name})
+            resp.raise_for_status()
+            ws = resp.json()
+            key_resp = await http.post(f"/workspaces/{ws['id']}/api-keys", json={"name": "default"})
+            key_resp.raise_for_status()
+            key_data = key_resp.json()
+
+        from filo.config import save_workspace_key
+        save_workspace_key(slug, key_data["raw_key"], broker_url.replace("http://", "ws://").replace("https://", "wss://"))
+        typer.echo(f"Workspace '{slug}' created.")
+        typer.echo(f"API key: {key_data['raw_key']}")
+        typer.echo("Saved to ~/.filo/config.toml")
+
+    asyncio.run(_run())
+
+
+@workspace_app.command("list")
+def workspace_list(broker_url: str = typer.Option("http://localhost:8700", "--broker-url")) -> None:
+    """List all workspaces."""
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.get("/workspaces")
+            resp.raise_for_status()
+        for ws in resp.json():
+            typer.echo(f"  {ws['slug']:20} {ws['name']}")
+
+    asyncio.run(_run())
+
+
+@workspace_app.command("use")
+def workspace_use(
+    slug: str = typer.Argument(...),
+    broker_url: str = typer.Option("ws://localhost:8700", "--broker-url"),
+) -> None:
+    """Set the current workspace."""
+    from filo.config import set_current_workspace
+    set_current_workspace(slug, broker_url)
+    typer.echo(f"Now using workspace '{slug}'.")
+
+
+# ── Agent commands ────────────────────────────────────────────────────────────
+
+@agent_app.command("list")
+def agent_list(broker_url: str = typer.Option("http://localhost:8700", "--broker-url")) -> None:
+    """List registry entries."""
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.get("/registry")
+            resp.raise_for_status()
+        for e in resp.json():
+            tags = ", ".join(e.get("tags", []))
+            typer.echo(f"  {e['id']:20} {e['name']:25} [{tags}]")
+
+    asyncio.run(_run())
+
+
+@agent_app.command("status")
+def agent_status(broker_url: str = typer.Option("http://localhost:8700", "--broker-url")) -> None:
+    """Show running agents and their presence."""
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.get("/presence")
+            resp.raise_for_status()
+        for p in resp.json():
+            dot = {"online": "[+]", "busy": "[~]", "offline": "[ ]"}.get(p["status"], "[?]")
+            typer.echo(f"  {dot} {p['agent_id']:30} {p['status']:8} active={p['active_trajectories']}")
+
+    asyncio.run(_run())
+
+
+# ── Channel commands ──────────────────────────────────────────────────────────
+
+@channel_app.command("create")
+def channel_create(
+    name: str = typer.Argument(...),
+    broker_url: str = typer.Option("http://localhost:8700", "--broker-url"),
+) -> None:
+    """Create a channel in the default workspace."""
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.post("/channels", json={"name": name})
+            resp.raise_for_status()
+            ch = resp.json()
+        typer.echo(f"Channel '{ch['name']}' created (id={ch['id']}).")
+
+    asyncio.run(_run())
+
+
+@channel_app.command("list")
+def channel_list(broker_url: str = typer.Option("http://localhost:8700", "--broker-url")) -> None:
+    """List channels in the default workspace."""
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            resp = await http.get("/channels")
+            resp.raise_for_status()
+        for ch in resp.json():
+            typer.echo(f"  # {ch['name']:20} {ch['id']}")
+
+    asyncio.run(_run())
+
+
+@channel_app.command("publish")
+def channel_publish(
+    channel_name: str = typer.Argument(...),
+    event_name: str = typer.Argument(...),
+    payload: str = typer.Option("{}", "--payload"),
+    broker_url: str = typer.Option("http://localhost:8700", "--broker-url"),
+) -> None:
+    """Publish an event to a channel."""
+    import json as _json
+    import httpx
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(base_url=broker_url) as http:
+            channels_resp = await http.get("/channels")
+            channels_resp.raise_for_status()
+            channels = channels_resp.json()
+            ch = next((c for c in channels if c["name"] == channel_name), None)
+            if ch is None:
+                typer.echo(f"Channel '{channel_name}' not found", err=True)
+                raise typer.Exit(1)
+            resp = await http.post("/events", json={
+                "channel_id": ch["id"],
+                "event_name": event_name,
+                "payload": _json.loads(payload),
+            })
+            resp.raise_for_status()
+        typer.echo(f"Event '{event_name}' published to #{channel_name}.")
+
+    asyncio.run(_run())
+
+
+# ── filo up / down ────────────────────────────────────────────────────────────
+
+@app.command()
+def up(
+    host: str = typer.Option("0.0.0.0", "--host"),
+    port: int = typer.Option(8700, "--port"),
+) -> None:
+    """Start the broker (alias for `filo broker`)."""
+    import uvicorn
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from filo.broker.server import Broker, build_app as _build_app
+    from filo.storage.models import Base
+    from filo.storage.repo import Repository
+    from filo.trajectory.capture import CaptureMiddleware
+
+    url = get_settings().DATABASE_URL
+
+    async def _run() -> None:
+        engine = create_async_engine(url)
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        sf = async_sessionmaker(engine, expire_on_commit=False)
+        repo = Repository(sf)
+        capture = CaptureMiddleware(repo)
+        brkr = Broker(repo, capture)
+        fastapi_app = _build_app(brkr)
+        config = uvicorn.Config(fastapi_app, host=host, port=port)
+        server = uvicorn.Server(config)
+        await server.serve()
+
+    asyncio.run(_run())
+
+
+@app.command()
+def down() -> None:
+    """Placeholder: stop all filo processes (manual stop for now)."""
+    typer.echo("Run `filo broker` with Ctrl+C to stop the broker.")
 
     asyncio.run(_run())
